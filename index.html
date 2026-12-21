@@ -81,40 +81,42 @@
       header {
         padding-top: 0.2rem !important;
         padding-bottom: 0.2rem !important;
+        padding-left: max(0.75rem, env(safe-area-inset-left)) !important;
+        padding-right: max(0.75rem, env(safe-area-inset-right)) !important;
       }
       main {
-        padding: 0.35rem !important;
-        gap: 0.35rem !important;
+        padding: 0.3rem max(0.65rem, env(safe-area-inset-left)) max(0.3rem, env(safe-area-inset-bottom)) max(0.65rem, env(safe-area-inset-right)) !important;
+        gap: 0.3rem !important;
       }
       #tab-game {
-        padding: 0.35rem !important;
-        gap: 0.35rem !important;
+        padding: 0.3rem !important;
+        gap: 0.3rem !important;
       }
       .seat-card {
-        padding: 0.25rem 0.5rem !important;
+        padding: 0.22rem 0.45rem !important;
       }
       .seat-score {
-        font-size: 1.05rem !important;
-        line-height: 1.2 !important;
+        font-size: 1rem !important;
+        line-height: 1.15 !important;
         margin-top: 0 !important;
       }
       .center-box {
-        padding: 0.35rem 0.5rem !important;
+        padding: 0.3rem 0.45rem !important;
       }
       .center-action-btn {
-        padding-top: 0.35rem !important;
-        padding-bottom: 0.35rem !important;
-        font-size: 0.75rem !important;
+        padding-top: 0.3rem !important;
+        padding-bottom: 0.3rem !important;
+        font-size: 0.72rem !important;
       }
       .center-cum-box {
-        padding: 0.2rem 0.4rem !important;
+        padding: 0.18rem 0.35rem !important;
       }
     }
   </style>
 </head>
 <body class="min-h-[100dvh] lg:h-[100dvh] landscape:h-[100dvh] w-full overflow-x-hidden lg:overflow-hidden landscape:overflow-hidden flex flex-col bg-[#0a0e11] text-slate-100 selection:bg-emerald-500/30 selection:text-emerald-200">
   <!-- Header Bar -->
-  <header class="shrink-0 flex items-center justify-between gap-2 px-3 py-1.5 bg-[#0e1419]/95 border-b border-slate-800/80 backdrop-blur-sm">
+  <header class="shrink-0 flex items-center justify-between gap-2 px-3 py-1.5 bg-[#0e1419]/95 border-b border-slate-800/80 backdrop-blur-sm" style="padding-left:max(0.75rem,env(safe-area-inset-left));padding-right:max(0.75rem,env(safe-area-inset-right));">
     <!-- Left: BGM Controls -->
     <div class="flex items-center gap-2 min-w-0">
       <button onclick="toggleBGM()" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-emerald-300 text-xs font-semibold border border-slate-700/80 flex items-center gap-1.5 whitespace-nowrap">
@@ -132,6 +134,9 @@
 
     <!-- Far Right: Match Log Button + Gear Icon -->
     <div class="flex items-center gap-1.5 shrink-0">
+      <button onclick="toggleFullscreen()" title="全画面表示（PC/Android向け）" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-semibold border border-slate-700/80 whitespace-nowrap">
+        全画面
+      </button>
       <button id="undo-btn" onclick="undoAction()" disabled title="直前の操作を取り消す" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-slate-300 text-xs font-semibold border border-slate-700/80 whitespace-nowrap">
         Undo
       </button>
@@ -146,84 +151,82 @@
   </header>
 
   <!-- Main Landscape Cockpit (scrollable on mobile, locked 100dvh on desktop) -->
-  <main class="flex-1 min-h-0 w-full p-2 sm:p-3 flex flex-col">
+  <main class="flex-1 min-h-0 w-full p-2 sm:p-3 flex flex-col" style="padding-left:max(0.5rem,env(safe-area-inset-left));padding-right:max(0.5rem,env(safe-area-inset-right));padding-bottom:max(0.5rem,env(safe-area-inset-bottom));">
 
     <!-- Full-width Mahjong Table Surrounding Central Cockpit -->
-    <section id="tab-game" class="flex-1 min-h-0 grid grid-cols-2 sm:grid-cols-[minmax(120px,auto)_1fr_minmax(120px,auto)] sm:grid-rows-[auto_1fr_auto] gap-2 bg-felt-950/90 border border-emerald-900/50 rounded-2xl p-2 sm:p-3 shadow-2xl">
+    <section id="tab-game" class="flex-1 min-h-0 grid grid-cols-2 sm:grid-cols-[minmax(160px,1fr)_auto_minmax(160px,1fr)] sm:grid-rows-[auto_1fr_auto] gap-1.5 sm:gap-2 bg-felt-950/90 border border-emerald-900/50 rounded-2xl p-2 sm:p-2.5 shadow-2xl">
 
       <!-- TOP SEAT (対面: player 2) -->
       <div id="seat-2" class="col-span-2 sm:col-span-1 sm:col-start-2 sm:row-start-1 flex items-center justify-center min-w-0"></div>
 
       <!-- LEFT SEAT (上家: player 3) -->
-      <div id="seat-3" class="sm:col-start-1 sm:row-start-2 flex items-center justify-center min-w-0"></div>
+      <div id="seat-3" class="sm:col-start-1 sm:row-start-2 flex items-center justify-end min-w-0"></div>
 
       <!-- CENTER COCKPIT BOX -->
-      <div class="center-box col-span-2 sm:col-span-1 sm:col-start-2 sm:row-start-2 rounded-xl bg-gradient-to-b from-felt-900 to-[#0d1613] border border-emerald-500/30 p-2.5 sm:p-3 flex flex-col justify-between min-h-0 min-w-0 shadow-inner">
-        <div class="flex items-center justify-between gap-2 border-b border-emerald-500/15 pb-1.5">
-          <div class="flex items-center gap-2">
-            <span id="center-round" class="text-base sm:text-xl font-extrabold text-emerald-300 tracking-wide">東1局</span>
-            <span id="center-sticks" class="text-[11px] font-mono text-slate-300 bg-black/30 px-2 py-0.5 rounded">0本場 / 供託0</span>
+      <div class="center-box justify-self-center w-full max-w-[240px] sm:max-w-[280px] col-span-2 sm:col-span-1 sm:col-start-2 sm:row-start-2 rounded-xl bg-gradient-to-b from-felt-900 to-[#0d1613] border border-emerald-500/30 p-2 sm:p-2.5 flex flex-col justify-between min-h-0 min-w-0 shadow-inner">
+        <div class="flex items-center justify-between gap-1.5 border-b border-emerald-500/15 pb-1">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span id="center-round" class="text-sm sm:text-base font-extrabold text-emerald-300 tracking-wide whitespace-nowrap">東1局</span>
+            <span id="center-sticks" class="text-[10px] font-mono text-slate-300 bg-black/30 px-1.5 py-0.5 rounded whitespace-nowrap">0本場 / 供託0</span>
           </div>
-          <div id="center-total-check" class="text-[11px] font-mono text-emerald-400/90">合計 100,000</div>
+          <div id="center-total-check" class="text-[10px] font-mono text-emerald-400/90 whitespace-nowrap">100,000</div>
         </div>
 
         <!-- Quick Settlement Actions -->
-        <div class="grid grid-cols-3 gap-2 my-1.5">
-          <button onclick="openAgariModal('ron')" class="center-action-btn py-2.5 rounded-xl bg-gradient-to-b from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 active:scale-[0.98] text-white font-extrabold text-sm shadow-md border border-emerald-300/30">
+        <div class="grid grid-cols-2 gap-1.5 my-1">
+          <button onclick="openAgariModal('ron')" class="center-action-btn py-1.5 rounded-xl bg-gradient-to-b from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 active:scale-[0.98] text-white font-extrabold text-xs sm:text-sm shadow-md border border-emerald-300/30">
             ロン
           </button>
-          <button onclick="openAgariModal('tsumo')" class="center-action-btn py-2.5 rounded-xl bg-gradient-to-b from-teal-500 to-teal-600 hover:from-teal-400 hover:to-teal-500 active:scale-[0.98] text-white font-extrabold text-sm shadow-md border border-teal-300/30">
+          <button onclick="openAgariModal('tsumo')" class="center-action-btn py-1.5 rounded-xl bg-gradient-to-b from-teal-500 to-teal-600 hover:from-teal-400 hover:to-teal-500 active:scale-[0.98] text-white font-extrabold text-xs sm:text-sm shadow-md border border-teal-300/30">
             ツモ
-          </button>
-          <button onclick="openRyuukyokuModal()" class="center-action-btn py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.98] text-sky-300 font-extrabold text-sm border border-slate-600">
-            流局
           </button>
         </div>
 
         <!-- Compact Cumulative ± Preview for the Day -->
-        <div class="center-cum-box bg-black/35 border border-slate-800/80 rounded-lg px-2.5 py-1.5">
-          <div class="flex items-center justify-between text-[10px] text-slate-400 mb-1">
-            <span>当日累計 ± (全<span id="center-games-count">1</span>戦)</span>
-            <span id="last-log-badge" class="truncate max-w-[140px] sm:max-w-[180px] text-slate-500">対局開始</span>
+        <div class="center-cum-box bg-black/35 border border-slate-800/80 rounded-lg px-1.5 py-1">
+          <div class="flex items-center justify-between text-[9px] text-slate-400 mb-0.5 gap-1">
+            <span class="truncate">累計 ± (<span id="center-games-count">1</span>戦)</span>
+            <span id="last-log-badge" class="truncate max-w-[80px] text-slate-500">対局開始</span>
           </div>
-          <div id="center-cum-preview" class="grid grid-cols-2 sm:grid-cols-4 gap-1 text-center font-mono text-[11px]"></div>
+          <div id="center-cum-preview" class="grid grid-cols-2 gap-0.5 text-center font-mono text-[9px]"></div>
         </div>
       </div>
 
       <!-- RIGHT SEAT (下家: player 1) -->
-      <div id="seat-1" class="sm:col-start-3 sm:row-start-2 flex items-center justify-center min-w-0"></div>
+      <div id="seat-1" class="sm:col-start-3 sm:row-start-2 flex items-center justify-start min-w-0"></div>
 
       <!-- BOTTOM SEAT (自家: player 0) -->
       <div id="seat-0" class="col-span-2 sm:col-span-1 sm:col-start-2 sm:row-start-3 flex items-center justify-center min-w-0"></div>
     </section>
 
+    <!-- Bottom-Right Floating Ryuukyoku Button (shifted inward for easier thumb reach & safe area) -->
+    <button
+      onclick="openRyuukyokuModal()"
+      aria-label="流局"
+      class="fixed z-40 px-3.5 py-2 rounded-xl bg-slate-900/95 hover:bg-slate-800 active:scale-95 text-sky-300 font-extrabold text-xs border border-sky-500/40 shadow-xl backdrop-blur-sm"
+      style="right:max(2.25rem,calc(env(safe-area-inset-right) + 1.5rem));bottom:max(1.5rem,calc(env(safe-area-inset-bottom) + 0.75rem));"
+    >
+      流局
+    </button>
+
   </main>
 
-  <!-- ==================== MODAL: 条件逆算ポップアップ ==================== -->
-  <div id="calc-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3">
-    <div class="bg-[#141c22] border border-slate-700 rounded-2xl w-full max-w-md max-h-[90dvh] flex flex-col overflow-hidden shadow-2xl">
-      <div class="shrink-0 px-4 py-3 bg-gradient-to-r from-felt-900 to-[#141c22] border-b border-slate-800 flex items-center justify-between gap-2">
-        <div>
-          <h2 class="text-sm font-bold text-white">条件逆算（最低必要 翻・符）</h2>
-          <p id="calc-diff-summary" class="text-[11px] font-mono text-slate-300">点差: 0点</p>
+  <!-- ==================== MODAL: 条件逆算（1画面コンパクト表示） ==================== -->
+  <div id="calc-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-2">
+    <div class="bg-[#141c22] border border-slate-700 rounded-2xl w-full max-w-3xl max-h-[94dvh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="shrink-0 px-3.5 py-2 bg-gradient-to-r from-felt-900 to-[#141c22] border-b border-slate-800 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <h2 class="text-xs sm:text-sm font-bold text-white whitespace-nowrap">条件逆算</h2>
+          <p id="calc-diff-summary" class="text-[11px] font-mono text-slate-300 truncate">点差: 0点</p>
         </div>
-        <button onclick="closeModal('calc-modal')" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800">✕</button>
+        <button onclick="closeModal('calc-modal')" class="text-slate-400 hover:text-white px-2 py-0.5 rounded-lg hover:bg-slate-800 text-xs">✕</button>
       </div>
 
-      <div id="calc-panel-body" class="flex-1 min-h-0 overflow-y-auto p-4 space-y-3">
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="block text-[10px] text-slate-400 mb-0.5">自分</label>
-            <select id="calc-me-select" onchange="renderConditionCalculator()" class="w-full bg-slate-950 border border-slate-700 text-xs font-bold text-emerald-300 rounded-lg px-2 py-1.5"></select>
-          </div>
-          <div>
-            <label class="block text-[10px] text-slate-400 mb-0.5">相手</label>
-            <select id="calc-target-select" onchange="renderConditionCalculator()" class="w-full bg-slate-950 border border-slate-700 text-xs font-bold text-amber-300 rounded-lg px-2 py-1.5"></select>
-          </div>
-        </div>
-
-        <div class="flex items-center justify-between gap-2 text-[11px]">
-          <label class="flex items-center gap-1 text-slate-300 cursor-pointer">
+      <div id="calc-panel-body" class="flex-1 min-h-0 overflow-y-auto p-3 space-y-2.5">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 items-center">
+          <select id="calc-me-select" onchange="renderConditionCalculator()" class="bg-slate-950 border border-slate-700 text-xs font-bold text-emerald-300 rounded-lg px-2 py-1"></select>
+          <select id="calc-target-select" onchange="renderConditionCalculator()" class="bg-slate-950 border border-slate-700 text-xs font-bold text-amber-300 rounded-lg px-2 py-1"></select>
+          <label class="flex items-center gap-1 text-[11px] text-slate-300 cursor-pointer">
             <input id="calc-include-sticks" type="checkbox" checked onchange="renderConditionCalculator()" class="rounded text-emerald-500 bg-slate-800 border-slate-600" />
             供託・本場込
           </label>
@@ -233,74 +236,72 @@
           </select>
         </div>
 
-        <div id="calc-results-grid" class="space-y-2"></div>
+        <div id="calc-results-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
       </div>
     </div>
   </div>
 
   <!-- ==================== MODAL 2: 対戦ログ・最終精算 ==================== -->
-  <div id="log-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3">
-    <div class="bg-[#141c22] border border-slate-700 rounded-2xl w-full max-w-3xl max-h-[90dvh] flex flex-col overflow-hidden shadow-2xl">
-      <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between bg-slate-900/60 shrink-0">
-        <div class="flex items-center gap-3">
-          <h3 class="text-base font-bold text-white">対戦ログ・当日最終 ±</h3>
-          <span id="total-games-count" class="text-xs font-mono font-bold bg-slate-900 border border-slate-700 text-emerald-400 px-2.5 py-0.5 rounded-lg">1戦 終了</span>
+  <div id="log-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-2 sm:p-3">
+    <div class="bg-[#141c22] border border-slate-700 rounded-2xl w-full max-w-3xl max-h-[94dvh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-4 py-2.5 border-b border-slate-800 flex items-center justify-between bg-slate-900/60 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <h3 class="text-sm sm:text-base font-bold text-white">対戦ログ・当日最終 ±</h3>
+          <span id="total-games-count" class="text-[11px] font-mono font-bold bg-slate-900 border border-slate-700 text-emerald-400 px-2 py-0.5 rounded-lg">1戦 終了</span>
         </div>
         <button onclick="closeModal('log-modal')" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800">✕</button>
       </div>
-      <div class="p-5 overflow-y-auto space-y-5">
-        <div id="final-ranking-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+      <div class="flex-1 min-h-0 p-3 sm:p-4 flex flex-col gap-3 overflow-hidden">
+        <div id="final-ranking-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 shrink-0"></div>
 
-        <div>
-          <div class="flex items-center justify-between mb-2">
+        <div class="flex-1 min-h-0 flex flex-col">
+          <div class="flex items-center justify-between mb-1.5 shrink-0">
             <h4 class="text-xs font-bold text-slate-300">戦ごとの履歴（ウマ・オカ込み pt）</h4>
             <button onclick="resetHistorySample()" class="text-[11px] text-slate-400 hover:text-slate-200 underline">サンプル1戦に戻す</button>
           </div>
-          <div class="overflow-x-auto border border-slate-800 rounded-xl">
-            <table class="w-full text-left border-collapse min-w-[500px]">
-              <thead><tr id="history-table-head" class="border-b border-slate-800 text-xs text-slate-400 bg-slate-900/60"></tr></thead>
+          <div class="flex-1 min-h-0 overflow-auto border border-slate-800 rounded-xl">
+            <table class="w-full text-left border-collapse min-w-[480px]">
+              <thead class="sticky top-0 z-10"><tr id="history-table-head" class="border-b border-slate-800 text-[11px] text-slate-400 bg-slate-900/95"></tr></thead>
               <tbody id="history-table-body" class="divide-y divide-slate-800/70 text-xs font-mono"></tbody>
-              <tfoot id="history-table-foot" class="border-t-2 border-slate-700 bg-slate-900/80 font-mono text-xs font-bold"></tfoot>
+              <tfoot id="history-table-foot" class="sticky bottom-0 z-10 border-t-2 border-slate-700 bg-slate-900/95 font-mono text-xs font-bold"></tfoot>
             </table>
           </div>
         </div>
 
-        <div>
-          <h4 class="text-xs font-bold text-slate-300 mb-2">現半荘の局ログ</h4>
-          <div id="hand-log-list" class="space-y-1 max-h-40 overflow-y-auto text-xs text-slate-400"></div>
+        <div class="shrink-0">
+          <h4 class="text-xs font-bold text-slate-300 mb-1">現半荘の局ログ</h4>
+          <div id="hand-log-list" class="space-y-1 max-h-20 overflow-y-auto text-[11px] text-slate-400"></div>
         </div>
       </div>
     </div>
   </div>
 
   <!-- ==================== MODAL: ロン / ツモ ==================== -->
-  <div id="agari-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3">
-    <div class="bg-[#141c22] border border-slate-700 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
-      <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between bg-slate-900/60">
-        <h3 id="agari-modal-title" class="text-base font-bold text-white">ロン和了の入力</h3>
-        <button onclick="closeModal('agari-modal')" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
+  <div id="agari-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-2">
+    <div class="bg-[#141c22] border border-slate-700 rounded-2xl w-full max-w-xl max-h-[94dvh] shadow-2xl overflow-hidden flex flex-col">
+      <div class="shrink-0 px-4 py-2.5 border-b border-slate-800 flex items-center justify-between bg-slate-900/60">
+        <h3 id="agari-modal-title" class="text-sm sm:text-base font-bold text-white">ロン和了の入力</h3>
+        <button onclick="closeModal('agari-modal')" class="text-slate-400 hover:text-white px-2 py-0.5 rounded-lg hover:bg-slate-800 text-xs">✕</button>
       </div>
 
-      <div class="p-5 space-y-4">
-        <!-- Winner -->
-        <div>
-          <label class="block text-xs font-semibold text-slate-400 mb-1.5">和了者（アガった人）</label>
-          <div id="agari-winner-group" class="grid grid-cols-4 gap-2"></div>
-        </div>
-
-        <!-- Loser (Ron only) -->
-        <div id="agari-loser-section">
-          <label class="block text-xs font-semibold text-slate-400 mb-1.5">放銃者（振り込んだ人）</label>
-          <div id="agari-loser-group" class="grid grid-cols-4 gap-2"></div>
+      <div class="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 space-y-2.5">
+        <!-- Winner & Loser -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">和了者（受取）</label>
+            <div id="agari-winner-group" class="grid grid-cols-4 gap-1.5"></div>
+          </div>
+          <div id="agari-loser-section">
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">放銃者（失点）</label>
+            <div id="agari-loser-group" class="grid grid-cols-4 gap-1.5"></div>
+          </div>
         </div>
 
         <!-- Han & Fu -->
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-xs font-semibold text-slate-400 mb-1.5">翻数</label>
-            <select id="agari-han" onchange="updateAgariPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-emerald-500">
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">翻数</label>
+            <select id="agari-han" onchange="updateAgariPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-emerald-500">
               <option value="1">1翻</option>
               <option value="2">2翻</option>
               <option value="3" selected>3翻</option>
@@ -313,8 +314,8 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-400 mb-1.5">符数</label>
-            <select id="agari-fu" onchange="updateAgariPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-emerald-500">
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">符数</label>
+            <select id="agari-fu" onchange="updateAgariPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-emerald-500">
               <option value="20">20符 (ピンフツモ等)</option>
               <option value="25">25符 (七対子)</option>
               <option value="30" selected>30符</option>
@@ -330,19 +331,22 @@
           </div>
         </div>
 
-        <!-- Score Preview -->
-        <div class="p-3.5 rounded-xl bg-felt-900/90 border border-emerald-500/30 flex items-center justify-between">
-          <div>
-            <div id="agari-preview-label" class="text-xs text-emerald-300 font-semibold">子 3翻30符 ロン</div>
-            <div id="agari-preview-bonus" class="text-[11px] text-slate-400 mt-0.5">本場・供託の加算込み</div>
+        <!-- Score Preview & Per-Player Delta -->
+        <div class="p-2.5 rounded-xl bg-felt-900/90 border border-emerald-500/30 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div id="agari-preview-label" class="text-xs text-emerald-300 font-semibold">子 3翻30符 ロン</div>
+              <div id="agari-preview-bonus" class="text-[10px] text-slate-400">本場・供託の加算込み</div>
+            </div>
+            <div id="agari-preview-points" class="text-xl font-mono font-extrabold text-white tabular-nums">3,900</div>
           </div>
-          <div id="agari-preview-points" class="text-2xl font-mono font-extrabold text-white tabular-nums">3,900</div>
+          <div id="agari-breakdown-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5"></div>
         </div>
       </div>
 
-      <div class="px-5 py-3.5 bg-slate-900/70 border-t border-slate-800 flex items-center justify-end gap-2.5">
-        <button onclick="closeModal('agari-modal')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-semibold">キャンセル</button>
-        <button onclick="confirmAgari()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold shadow-lg shadow-emerald-950/50">精算して次へ</button>
+      <div class="shrink-0 px-4 py-2.5 bg-slate-900/70 border-t border-slate-800 flex items-center justify-end gap-2">
+        <button onclick="closeModal('agari-modal')" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold">キャンセル</button>
+        <button onclick="confirmAgari()" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg shadow-emerald-950/50">精算して次へ</button>
       </div>
     </div>
   </div>
@@ -854,6 +858,256 @@
       renderHandLogs();
     }
 
+    function populateCalcSelectors() {
+      const meSel = document.getElementById('calc-me-select');
+      const targetSel = document.getElementById('calc-target-select');
+      if (!meSel || !targetSel) return;
+
+      const prevMe = meSel.value || '0';
+      const prevTarget = targetSel.value || '1';
+
+      const optionsHtml = state.players
+        .map(p => `<option value="${p.id}">${p.name}</option>`)
+        .join('');
+
+      meSel.innerHTML = optionsHtml;
+      targetSel.innerHTML = optionsHtml;
+
+      meSel.value = state.players.some(p => String(p.id) === prevMe) ? prevMe : '0';
+      targetSel.value = state.players.some(p => String(p.id) === prevTarget) ? prevTarget : '1';
+    }
+
+    function renderConditionCalculator() {
+      const meSel = document.getElementById('calc-me-select');
+      const targetSel = document.getElementById('calc-target-select');
+      const diffEl = document.getElementById('calc-diff-summary');
+      const gridEl = document.getElementById('calc-results-grid');
+      if (!meSel || !targetSel || !diffEl || !gridEl) return;
+
+      const meId = parseInt(meSel.value, 10) || 0;
+      const targetId = parseInt(targetSel.value, 10) || 0;
+      const me = state.players[meId] || state.players[0];
+      const target = state.players[targetId] || state.players[1];
+
+      if (meId === targetId) {
+        diffEl.textContent = '同一プレイヤーが選択されています';
+        gridEl.innerHTML = '<div class="col-span-3 text-xs text-slate-400 text-center py-4">逆転したい相手を選択してください</div>';
+        return;
+      }
+
+      const includeSticks = document.getElementById('calc-include-sticks')?.checked ?? true;
+      const goalMode = document.getElementById('calc-goal-mode')?.value || 'overtake';
+      const margin = goalMode === 'tie' ? 0 : 100;
+      const bonus = includeSticks ? (state.kyotaku * 1000 + state.honba * 300) : 0;
+
+      const rawDiff = target.score - me.score;
+      diffEl.textContent = `${me.name} vs ${target.name}（点差: ${formatSigned(-rawDiff)}点）`;
+
+      const meIsDealer = meId === state.dealer;
+      const targetIsDealer = targetId === state.dealer;
+      const entries = getAllScoreEntries(meIsDealer);
+
+      // 1. Direct Ron (直撃)
+      const directNeeded = Math.max(0, target.score - me.score + margin - bonus);
+      const directMatch = entries.find(e => e.ronTotal >= directNeeded) || entries[entries.length - 1];
+
+      // 2. Ron from third party (他家ロン)
+      const thirdNeeded = Math.max(0, Math.ceil((target.score - me.score + margin - bonus) / 2));
+      const thirdMatch = entries.find(e => e.ronTotal >= thirdNeeded) || entries[entries.length - 1];
+
+      // 3. Tsumo (ツモ)
+      const tsumoNeeded = Math.max(0, target.score - me.score + margin - bonus);
+      const tsumoMatch = entries.find(e => {
+        const gain = meIsDealer
+          ? e.tsumoAll * 3
+          : (targetIsDealer ? e.tsumoDealer + e.tsumoChild : e.tsumoChild * 2);
+        return gain >= tsumoNeeded;
+      }) || entries[entries.length - 1];
+
+      const cards = [
+        {
+          title: `直撃（${target.name}からロン）`,
+          borderClass: 'border-amber-500/40',
+          badgeClass: 'bg-amber-500/20 text-amber-300',
+          match: directMatch,
+          detail: (m) => `受取 ${(m.ronTotal + bonus).toLocaleString()}〜`
+        },
+        {
+          title: '他家ロン（差2倍効果）',
+          borderClass: 'border-sky-500/40',
+          badgeClass: 'bg-sky-500/20 text-sky-300',
+          match: thirdMatch,
+          detail: (m) => `受取 ${(m.ronTotal + bonus).toLocaleString()}〜`
+        },
+        {
+          title: 'ツモ逆転',
+          borderClass: 'border-emerald-500/40',
+          badgeClass: 'bg-emerald-500/20 text-emerald-300',
+          match: tsumoMatch,
+          detail: (m) => `受取 ${(m.tsumoTotal + bonus).toLocaleString()}〜`
+        }
+      ];
+
+      gridEl.innerHTML = cards.map(c => `
+        <div class="p-2.5 sm:p-3 rounded-xl bg-slate-900/80 border ${c.borderClass} flex flex-col justify-between hover:bg-slate-900 transition-colors">
+          <div class="flex items-center justify-between gap-1.5 mb-1">
+            <span class="text-[11px] font-bold text-slate-300 truncate">${c.title}</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0 ${c.badgeClass}">${meIsDealer ? '親' : '子'}</span>
+          </div>
+          <div class="text-base sm:text-lg font-extrabold text-white tracking-tight">
+            ${c.match.rankName} <span class="text-xs font-normal text-slate-400">〜</span>
+          </div>
+          <div class="text-[11px] font-mono text-slate-400 mt-0.5">
+            ${c.detail(c.match)}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderHandLogs() {
+      const listEl = document.getElementById('hand-log-list');
+      const badgeEl = document.getElementById('last-log-badge');
+      if (badgeEl) {
+        badgeEl.textContent = state.logs[0] || '対局開始';
+      }
+      if (!listEl) return;
+      if (state.logs.length === 0) {
+        listEl.innerHTML = '<div class="text-slate-500">まだ局ログはありません</div>';
+        return;
+      }
+      listEl.innerHTML = state.logs
+        .map(log => `<div class="px-2.5 py-1.5 rounded-lg bg-slate-900/80 border border-slate-800 text-slate-300">${log}</div>`)
+        .join('');
+    }
+
+    function toggleRiichi(id) {
+      const p = state.players[id];
+      if (!p) return;
+      snapshotState();
+      if (!p.riichi) {
+        if (p.score < 1000) {
+          showToast('供託1,000点が足りません', 'warning');
+          state.undoStack.pop();
+          return;
+        }
+        p.riichi = true;
+        p.score -= 1000;
+        state.kyotaku += 1;
+        playRiichiSE();
+        showToast(`${p.name}がリーチ宣言`, 'warning');
+      } else {
+        p.riichi = false;
+        p.score += 1000;
+        state.kyotaku = Math.max(0, state.kyotaku - 1);
+        showToast(`${p.name}のリーチを取り消しました`);
+      }
+      renderAll();
+    }
+
+    function openAgariModal(mode) {
+      agariMode = mode;
+      agariWinner = state.dealer;
+      agariLoser = (state.dealer + 1) % 4;
+      document.getElementById('agari-modal-title').textContent = mode === 'ron' ? 'ロン和了の入力' : 'ツモ和了の入力';
+      document.getElementById('agari-loser-section').classList.toggle('hidden', mode !== 'ron');
+      renderAgariSelectors();
+      updateAgariPreview();
+      openModal('agari-modal');
+    }
+
+    function renderAgariSelectors() {
+      const winGroup = document.getElementById('agari-winner-group');
+      const loseGroup = document.getElementById('agari-loser-group');
+      if (winGroup) {
+        winGroup.innerHTML = state.players.map(p => `
+          <button type="button" onclick="selectAgariWinner(${p.id})" class="py-1.5 rounded-lg text-[11px] font-bold border truncate px-1 ${
+            agariWinner === p.id ? 'bg-emerald-600 text-white border-emerald-400' : 'bg-slate-900 text-slate-300 border-slate-700'
+          }">${p.name}</button>
+        `).join('');
+      }
+      if (loseGroup) {
+        loseGroup.innerHTML = state.players.map(p => {
+          const disabled = p.id === agariWinner;
+          return `
+            <button type="button" ${disabled ? 'disabled' : ''} onclick="selectAgariLoser(${p.id})" class="py-1.5 rounded-lg text-[11px] font-bold border disabled:opacity-30 truncate px-1 ${
+              agariLoser === p.id && !disabled ? 'bg-rose-600 text-white border-rose-400' : 'bg-slate-900 text-slate-300 border-slate-700'
+            }">${p.name}</button>
+          `;
+        }).join('');
+      }
+    }
+
+    function selectAgariWinner(id) {
+      agariWinner = id;
+      if (agariLoser === id) {
+        agariLoser = (id + 1) % 4;
+      }
+      renderAgariSelectors();
+      updateAgariPreview();
+    }
+
+    function selectAgariLoser(id) {
+      if (id === agariWinner) return;
+      agariLoser = id;
+      renderAgariSelectors();
+      updateAgariPreview();
+    }
+
+    function updateAgariPreview() {
+      const han = parseInt(document.getElementById('agari-han')?.value || '3', 10);
+      const fu = parseInt(document.getElementById('agari-fu')?.value || '30', 10);
+      const isDealer = agariWinner === state.dealer;
+      const calc = calculateAgariPoints(isDealer, han, fu);
+      const winner = state.players[agariWinner];
+      const kyotakuBonus = state.kyotaku * 1000;
+      const honbaTotal = state.honba * 300;
+
+      const labelEl = document.getElementById('agari-preview-label');
+      const bonusEl = document.getElementById('agari-preview-bonus');
+      const pointsEl = document.getElementById('agari-preview-points');
+      const breakdownEl = document.getElementById('agari-breakdown-grid');
+
+      if (labelEl) labelEl.textContent = `${winner?.name || ''} (${isDealer ? '親' : '子'}) ${calc.rankName} ${agariMode === 'ron' ? 'ロン' : 'ツモ'}`;
+      if (bonusEl) bonusEl.textContent = `${state.honba}本場 / 供託${state.kyotaku}本`;
+
+      const deltas = [0, 0, 0, 0];
+      if (agariMode === 'ron') {
+        const totalPay = calc.ronTotal + honbaTotal;
+        deltas[agariWinner] = totalPay + kyotakuBonus;
+        deltas[agariLoser] = -totalPay;
+        if (pointsEl) pointsEl.textContent = (totalPay + kyotakuBonus).toLocaleString();
+      } else {
+        let collected = 0;
+        state.players.forEach(p => {
+          if (p.id === agariWinner) return;
+          const basePay = isDealer ? calc.tsumoAll : (p.id === state.dealer ? calc.tsumoDealer : calc.tsumoChild);
+          const pay = basePay + state.honba * 100;
+          deltas[p.id] = -pay;
+          collected += pay;
+        });
+        deltas[agariWinner] = collected + kyotakuBonus;
+        if (pointsEl) pointsEl.textContent = (collected + kyotakuBonus).toLocaleString();
+      }
+
+      if (breakdownEl) {
+        breakdownEl.innerHTML = state.players.map((p, idx) => {
+          const d = deltas[idx];
+          const cls = d > 0
+            ? 'bg-emerald-950/70 border-emerald-500/40 text-emerald-300'
+            : d < 0
+            ? 'bg-rose-950/70 border-rose-500/40 text-rose-300'
+            : 'bg-slate-900/70 border-slate-800 text-slate-500';
+          const role = idx === agariWinner ? '受取' : (agariMode === 'ron' ? (idx === agariLoser ? '放銃' : '-') : '支払');
+          return `
+            <div class="rounded-lg border px-2 py-1 text-center ${cls}">
+              <div class="text-[10px] truncate">${p.name} <span class="opacity-75">(${role})</span></div>
+              <div class="text-xs font-mono font-bold tabular-nums">${d === 0 ? '0' : formatSigned(d)}</div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
     function renderPlayerCards() {
       const maxScore = Math.max(...state.players.map(p => p.score));
       const sorted = [...state.players].sort((a, b) => b.score - a.score || a.id - b.id);
@@ -867,41 +1121,42 @@
         const seatWind = WIND_LABELS[(idx - state.dealer + 4) % 4];
         const diffTop = p.score - maxScore;
         const rank = rankMap[p.id];
-        const isSide = idx === 1 || idx === 3;
+        const sizeClass = 'w-40 sm:w-44 lg:w-48';
 
         el.innerHTML = `
-          <div onclick="openCalcModal(${p.id})" title="タップして条件逆算" class="seat-card cursor-pointer hover:border-emerald-400/70 relative rounded-xl px-2.5 sm:px-3 py-2 transition-all border w-full ${isSide ? 'sm:w-32 lg:w-36' : 'sm:max-w-xs'} ${
+          <div onclick="openCalcModal(${p.id})" title="タップして条件逆算" class="seat-card cursor-pointer hover:border-emerald-400/70 relative rounded-xl px-2 sm:px-2.5 py-1.5 transition-all border ${sizeClass} ${
             p.riichi
               ? 'bg-[#1c1a13] border-amber-500/70 riichi-active'
               : isDealer
               ? 'bg-gradient-to-b from-felt-800/90 to-[#11191e] border-emerald-500/50'
               : 'bg-[#12191e] border-slate-800/90'
           }">
-            <div class="flex items-center justify-between gap-1.5">
-              <div class="flex items-center gap-1.5 min-w-0">
-                <span class="w-5 h-5 rounded flex items-center justify-center text-[11px] font-extrabold ${
+            <div class="flex items-center justify-between gap-1">
+              <div class="flex items-center gap-1 min-w-0">
+                <span class="w-4 h-4 rounded flex items-center justify-center text-[10px] font-extrabold shrink-0 ${
                   isDealer ? 'bg-emerald-500 text-white' : 'bg-slate-800 text-slate-300'
                 }">${seatWind}</span>
-                <input
-                  type="text"
-                  value="${p.name}"
-                  onclick="event.stopPropagation()"
-                  onchange="renamePlayer(${p.id}, this.value)"
-                  class="bg-transparent text-xs font-bold text-white w-16 focus:outline-none truncate"
-                />
+                <span class="text-xs font-bold text-white truncate">${p.name}</span>
+                <button
+                  type="button"
+                  onclick="event.stopPropagation(); renamePlayerPrompt(${p.id})"
+                  title="名前を変更"
+                  aria-label="${p.name}の名前を変更"
+                  class="text-[10px] text-slate-400 hover:text-emerald-300 px-1 rounded shrink-0"
+                >✎</button>
               </div>
-              <span class="text-[10px] font-mono text-slate-400">${rank}位</span>
+              <span class="text-[10px] font-mono text-slate-400 shrink-0">${rank}位</span>
             </div>
-            <div class="seat-score text-xl sm:text-2xl font-mono font-extrabold tabular-nums mt-0.5 ${p.score < 0 ? 'text-rose-400' : 'text-white'}">
+            <div class="seat-score text-lg sm:text-xl font-mono font-extrabold tabular-nums mt-0.5 ${p.score < 0 ? 'text-rose-400' : 'text-white'}">
               ${p.score.toLocaleString()}
             </div>
-            <div class="flex items-center justify-between gap-1 mt-1">
+            <div class="flex items-center justify-between gap-1 mt-0.5">
               <span class="text-[10px] font-mono ${diffTop === 0 ? 'text-emerald-400' : 'text-slate-400'}">
                 ${diffTop === 0 ? 'TOP' : diffTop.toLocaleString()}
               </span>
               <button
                 onclick="event.stopPropagation(); toggleRiichi(${p.id})"
-                class="px-2 py-0.5 rounded text-[10px] font-bold border ${
+                class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${
                   p.riichi
                     ? 'bg-amber-500 text-slate-950 border-amber-300'
                     : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700'
@@ -940,224 +1195,11 @@
       renderAll();
     }
 
-    function toggleRiichi(id) {
-      const p = state.players[id];
-      if (p.riichi) {
-        showToast('リーチを取り消す場合は「Undo」を押してください', 'warning');
-        return;
-      }
-      snapshotState();
-      p.riichi = true;
-      p.score -= 1000;
-      state.kyotaku += 1;
-      state.logs.unshift(`${WIND_LABELS[state.roundWind]}${state.roundNumber}局: ${p.name} リーチ宣言 (-1,000)`);
-      playRiichiSE();
-
-      if (bgmMode === 'normal') {
-        bgmMode = 'riichi';
-        document.getElementById('bgm-mode-select').value = 'riichi';
-        if (bgmPlaying) startBGMLoop();
-      }
-      renderAll();
-      showToast(`${p.name}がリーチ宣言！供託+1本`, 'warning');
-    }
-
-    function renderHandLogs() {
-      const list = document.getElementById('hand-log-list');
-      if (state.logs.length === 0) {
-        list.innerHTML = '<div class="text-slate-500 py-2 text-center">まだ局の記録がありません。</div>';
-        document.getElementById('last-log-badge').textContent = '対局開始';
-        return;
-      }
-      list.innerHTML = state.logs.map(l => `
-        <div class="px-3 py-1 rounded-lg bg-slate-900/70 border border-slate-800/80 text-slate-300 font-mono">${l}</div>
-      `).join('');
-      document.getElementById('last-log-badge').textContent = state.logs[0];
-    }
-
-    // =========================================================
-    // 6. CONDITION REVERSE CALCULATOR (条件逆算)
-    // =========================================================
-    function populateCalcSelectors() {
-      const meSel = document.getElementById('calc-me-select');
-      const targetSel = document.getElementById('calc-target-select');
-      const prevMe = meSel.value !== '' ? parseInt(meSel.value, 10) : 1;
-      const prevTarget = targetSel.value !== '' ? parseInt(targetSel.value, 10) : 0;
-
-      const optionsHtml = state.players.map(p => `<option value="${p.id}">${p.name} (${p.score.toLocaleString()})</option>`).join('');
-      meSel.innerHTML = optionsHtml;
-      targetSel.innerHTML = optionsHtml;
-
-      meSel.value = String(prevMe);
-      targetSel.value = String(prevTarget === prevMe ? (prevMe + 1) % 4 : prevTarget);
-    }
-
-    function renderConditionCalculator() {
-      const meId = parseInt(document.getElementById('calc-me-select').value || '0', 10);
-      const targetId = parseInt(document.getElementById('calc-target-select').value || '1', 10);
-      const includeSticks = document.getElementById('calc-include-sticks').checked;
-      const goalMode = document.getElementById('calc-goal-mode').value; // overtake | tie
-
-      const me = state.players[meId];
-      const target = state.players[targetId];
-      const diffEl = document.getElementById('calc-diff-summary');
-      const grid = document.getElementById('calc-results-grid');
-
-      if (!me || !target || meId === targetId) {
-        diffEl.textContent = '別の相手を選択してください';
-        grid.innerHTML = '';
-        return;
-      }
-
-      const currentDiff = target.score - me.score; // positive means target is ahead
-      diffEl.innerHTML = currentDiff > 0
-        ? `<span class="text-rose-400">-${currentDiff.toLocaleString()}点</span>（${target.name}が上位）`
-        : currentDiff < 0
-        ? `<span class="text-emerald-400">+${Math.abs(currentDiff).toLocaleString()}点</span>（リード中）`
-        : `<span class="text-amber-300">同点 (0点差)</span>`;
-
-      const bonusKyotaku = includeSticks ? state.kyotaku * 1000 : 0;
-      const bonusHonba = includeSticks ? state.honba * 300 : 0;
-      const meIsDealer = meId === state.dealer;
-      const targetIsDealer = targetId === state.dealer;
-      const entries = getAllScoreEntries(meIsDealer);
-
-      // Required delta helper
-      const needsMore = (myGain, targetLoss) => {
-        const newMe = me.score + myGain;
-        const newTarget = target.score - targetLoss;
-        return goalMode === 'overtake' ? newMe > newTarget : newMe >= newTarget;
-      };
-
-      // 1. Direct Hit (直撃ロン)
-      const directMatch = entries.find(e => needsMore(e.ronTotal + bonusKyotaku + bonusHonba, e.ronTotal + bonusHonba));
-
-      // 2. Ron from Other (他家ロン)
-      const otherRonMatch = entries.find(e => needsMore(e.ronTotal + bonusKyotaku + bonusHonba, 0));
-
-      // 3. Tsumo (ツモ)
-      const tsumoMatch = entries.find(e => {
-        const myGain = e.tsumoTotal + bonusKyotaku + bonusHonba;
-        const targetPay = (meIsDealer ? e.tsumoAll : (targetIsDealer ? e.tsumoDealer : e.tsumoChild)) + (includeSticks ? state.honba * 100 : 0);
-        return needsMore(myGain, targetPay);
-      });
-
-      const cards = [
-        {
-          title: '直撃（ターゲットからロン）',
-          accent: 'amber',
-          match: directMatch,
-          detail: (m) => `${m.ronTotal.toLocaleString()}点` + (bonusKyotaku + bonusHonba > 0 ? ` (+${(bonusKyotaku + bonusHonba).toLocaleString()})` : ''),
-        },
-        {
-          title: '他家ロン（出アガリ）',
-          accent: 'sky',
-          match: otherRonMatch,
-          detail: (m) => `${m.ronTotal.toLocaleString()}点` + (bonusKyotaku + bonusHonba > 0 ? ` (+${(bonusKyotaku + bonusHonba).toLocaleString()})` : ''),
-        },
-        {
-          title: 'ツモ和了',
-          accent: 'emerald',
-          match: tsumoMatch,
-          detail: (m) => meIsDealer
-            ? `${m.tsumoAll.toLocaleString()}オール`
-            : `${m.tsumoChild.toLocaleString()} / ${m.tsumoDealer.toLocaleString()}`,
-        }
-      ];
-
-      grid.innerHTML = cards.map(c => {
-        const borderClass = c.accent === 'amber' ? 'border-amber-500/30' : c.accent === 'sky' ? 'border-sky-500/30' : 'border-emerald-500/30';
-        const badgeClass = c.accent === 'amber' ? 'text-amber-300 bg-amber-500/15' : c.accent === 'sky' ? 'text-sky-300 bg-sky-500/15' : 'text-emerald-300 bg-emerald-500/15';
-
-        if (!needsMore(0, 0) === false && currentDiff < 0) {
-          return `
-            <div class="p-4 rounded-xl bg-slate-900/70 border ${borderClass} flex flex-col justify-between">
-              <div class="text-xs font-bold text-slate-300 mb-2">${c.title}</div>
-              <div class="text-lg font-bold text-emerald-400">すでにリード中</div>
-              <div class="text-[11px] text-slate-500 mt-1">条件達成済み</div>
-            </div>
-          `;
-        }
-
-        if (!c.match) {
-          return `
-            <div class="p-4 rounded-xl bg-slate-900/70 border ${borderClass} flex flex-col justify-between">
-              <div class="text-xs font-bold text-slate-300 mb-2">${c.title}</div>
-              <div class="text-lg font-bold text-rose-400">役満でも届かず</div>
-              <div class="text-[11px] text-slate-500 mt-1">ダブル役満等が必要</div>
-            </div>
-          `;
-        }
-
-        return `
-          <div class="p-4 rounded-xl bg-slate-900/80 border ${borderClass} flex flex-col justify-between hover:bg-slate-900 transition-colors">
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <span class="text-xs font-bold text-slate-300">${c.title}</span>
-              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${badgeClass}">${meIsDealer ? '親' : '子'}</span>
-            </div>
-            <div class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
-              ${c.match.rankName} <span class="text-xs font-normal text-slate-400">〜</span>
-            </div>
-            <div class="text-xs font-mono text-slate-400 mt-1.5">
-              ${c.detail(c.match)}
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    // =========================================================
-    // 7. AGARI (RON / TSUMO) & RYUUKYOKU MODALS
-    // =========================================================
-    function openAgariModal(mode) {
-      agariMode = mode;
-      document.getElementById('agari-modal-title').textContent = mode === 'ron' ? 'ロン和了の入力' : 'ツモ和了の入力';
-      document.getElementById('agari-loser-section').classList.toggle('hidden', mode !== 'ron');
-      agariWinner = state.dealer;
-      agariLoser = (state.dealer + 1) % 4;
-      renderAgariButtons();
-      updateAgariPreview();
-      openModal('agari-modal');
-    }
-
-    function renderAgariButtons() {
-      const wg = document.getElementById('agari-winner-group');
-      const lg = document.getElementById('agari-loser-group');
-
-      wg.innerHTML = state.players.map(p => `
-        <button type="button" onclick="agariWinner=${p.id}; if(agariLoser===agariWinner) agariLoser=(agariWinner+1)%4; renderAgariButtons(); updateAgariPreview();"
-          class="px-2 py-2.5 rounded-xl text-xs font-bold border transition-all truncate ${
-            agariWinner === p.id
-              ? 'bg-emerald-600 text-white border-emerald-400 shadow-sm'
-              : 'bg-slate-900 text-slate-300 border-slate-700 hover:bg-slate-800'
-          }">${p.name}</button>
-      `).join('');
-
-      lg.innerHTML = state.players.map(p => `
-        <button type="button" ${p.id === agariWinner ? 'disabled' : ''} onclick="agariLoser=${p.id}; renderAgariButtons(); updateAgariPreview();"
-          class="px-2 py-2.5 rounded-xl text-xs font-bold border transition-all truncate disabled:opacity-30 disabled:cursor-not-allowed ${
-            agariLoser === p.id
-              ? 'bg-rose-600 text-white border-rose-400 shadow-sm'
-              : 'bg-slate-900 text-slate-300 border-slate-700 hover:bg-slate-800'
-          }">${p.name}</button>
-      `).join('');
-    }
-
-    function updateAgariPreview() {
-      const han = parseInt(document.getElementById('agari-han').value, 10);
-      const fu = parseInt(document.getElementById('agari-fu').value, 10);
-      const isDealer = agariWinner === state.dealer;
-      const calc = calculateAgariPoints(isDealer, han, fu);
-      const bonus = state.kyotaku * 1000 + state.honba * 300;
-
-      document.getElementById('agari-preview-label').textContent = `${isDealer ? '親' : '子'} ${calc.rankName} ${agariMode === 'ron' ? 'ロン' : 'ツモ'}`;
-      if (agariMode === 'ron') {
-        document.getElementById('agari-preview-points').textContent = (calc.ronTotal + bonus).toLocaleString();
-        document.getElementById('agari-preview-bonus').textContent = `素点 ${calc.ronTotal.toLocaleString()} + 本場/供託 ${bonus.toLocaleString()}`;
-      } else {
-        const payText = isDealer ? `${calc.tsumoAll.toLocaleString()}オール` : `${calc.tsumoChild.toLocaleString()} / ${calc.tsumoDealer.toLocaleString()}`;
-        document.getElementById('agari-preview-points').textContent = (calc.tsumoTotal + bonus).toLocaleString();
-        document.getElementById('agari-preview-bonus').textContent = `${payText} + 本場/供託 ${bonus.toLocaleString()}`;
+    function renamePlayerPrompt(id) {
+      const current = state.players[id]?.name || `P${id + 1}`;
+      const next = window.prompt('プレイヤー名を入力', current);
+      if (next !== null) {
+        renamePlayer(id, next);
       }
     }
 
@@ -1226,28 +1268,31 @@
 
     function renderRyuukyokuButtons() {
       const group = document.getElementById('ryuukyoku-tenpai-group');
+      const preview = document.getElementById('ryuukyoku-preview');
+      if (!group) return;
       group.innerHTML = state.players.map(p => {
         const selected = tenpaiSet.has(p.id);
         return `
-          <button type="button" onclick="toggleTenpai(${p.id})" class="px-3 py-3 rounded-xl font-bold text-sm border transition-all ${
+          <button type="button" onclick="toggleTenpai(${p.id})" class="p-3 rounded-xl border text-left transition-all ${
             selected
-              ? 'bg-sky-600 text-white border-sky-400 shadow-sm'
-              : 'bg-slate-900 text-slate-300 border-slate-700 hover:bg-slate-800'
+              ? 'bg-sky-950/70 border-sky-400 text-sky-200'
+              : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-700'
           }">
-            ${p.name}
-            <span class="block text-[10px] font-normal mt-0.5 ${selected ? 'text-sky-100' : 'text-slate-500'}">${selected ? 'テンパイ' : 'ノーテン'}</span>
+            <div class="font-bold text-sm">${p.name}</div>
+            <div class="text-[11px] mt-0.5">${selected ? 'テンパイ' : 'ノーテン'}</div>
           </button>
         `;
       }).join('');
 
-      const cnt = tenpaiSet.size;
-      const preview = document.getElementById('ryuukyoku-preview');
-      if (cnt === 0 || cnt === 4) {
-        preview.textContent = cnt === 0 ? '全員ノーテン（点数移動なし）' : '全員テンパイ（点数移動なし）';
-      } else {
-        const plus = 3000 / cnt;
-        const minus = 3000 / (4 - cnt);
-        preview.textContent = `テンパイ +${plus.toLocaleString()}点 / ノーテン -${minus.toLocaleString()}点`;
+      if (preview) {
+        const cnt = tenpaiSet.size;
+        if (cnt === 0 || cnt === 4) {
+          preview.textContent = '全員ノーテン / 全員テンパイ（点数移動なし）';
+        } else {
+          const plus = 3000 / cnt;
+          const minus = 3000 / (4 - cnt);
+          preview.textContent = `テンパイ +${plus.toLocaleString()} / ノーテン -${minus.toLocaleString()}`;
+        }
       }
     }
 
@@ -1423,14 +1468,14 @@
           ? 'border-amber-500/50 bg-gradient-to-b from-amber-500/10 to-slate-900'
           : 'border-slate-800 bg-slate-900/70';
         return `
-          <div class="p-4 rounded-2xl border ${rankStyle} flex flex-col justify-between">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-bold ${idx === 0 ? 'text-amber-300' : 'text-slate-400'}">${idx + 1}位</span>
-              <span class="text-sm font-bold text-white">${t.name}</span>
+          <div class="px-3 py-2 rounded-xl border ${rankStyle} flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-0.5">
+              <span class="text-[11px] font-bold ${idx === 0 ? 'text-amber-300' : 'text-slate-400'}">${idx + 1}位</span>
+              <span class="text-xs font-bold text-white truncate">${t.name}</span>
             </div>
-            <div class="text-3xl font-mono font-extrabold tabular-nums ${isPos ? 'text-emerald-400' : 'text-rose-400'}">
+            <div class="text-lg sm:text-xl font-mono font-extrabold tabular-nums ${isPos ? 'text-emerald-400' : 'text-rose-400'}">
               ${formatPt(t.totalPt)}
-              <span class="text-xs font-sans font-normal text-slate-400">pt</span>
+              <span class="text-[10px] font-sans font-normal text-slate-400">pt</span>
             </div>
           </div>
         `;
