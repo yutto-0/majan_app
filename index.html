@@ -494,6 +494,170 @@
     let tenpaiSet = new Set();
     let finishSeatOrder = [0, 1, 2, 3];
     let bgmPlaying = false;
+    let bgmMode = 'normal';
+    let bgmVolume = 0.35;
+    let audioCtx = null;
+    let bgmMasterGain = null;
+    let bgmTimer = null;
+    let bgmStep = 0;
+
+    // bgm/ フォルダに配置するMP3ファイル名リスト（必要に応じて追加・変更してください）
+    const BGM_FILES = {
+      normal: [
+        'bgm/normal_1.mp3',
+        'bgm/normal_2.mp3',
+      ],
+      riichi: [
+        'bgm/riichi_1.mp3',
+        'bgm/riichi_2.mp3',
+        'bgm/riichi_3.mp3',
+      ],
+      alllast: [
+        'bgm/riichi_1.mp3',
+        'bgm/riichi_2.mp3',
+        'bgm/riichi_3.mp3',
+      ],
+    };
+    let bgmAudio = new Audio();
+    bgmAudio.loop = true;
+    bgmAudio.preload = 'auto';
+    let currentBgmSrc = '';
+
+    function pickRandomBgm(mode) {
+      const list = (BGM_FILES[mode] && BGM_FILES[mode].length) ? BGM_FILES[mode] : BGM_FILES.normal;
+      if (!list || !list.length) return '';
+      if (list.length === 1) return list[0];
+      const candidates = list.filter(src => src !== currentBgmSrc);
+      const pool = candidates.length ? candidates : list;
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function stopAudioFile() {
+      bgmAudio.pause();
+    }
+
+    function playBGMForCurrentState(forceNewTrack = false) {
+      if (!bgmPlaying) return;
+      ensureAudioContext();
+      if (forceNewTrack || !currentBgmSrc) {
+        currentBgmSrc = pickRandomBgm(bgmMode);
+      }
+      if (!currentBgmSrc) {
+        stopAudioFile();
+        startBGMLoop();
+        return;
+      }
+      stopBGMLoop();
+      bgmAudio.volume = bgmVolume;
+      if (!bgmAudio.src.endsWith(currentBgmSrc)) {
+        bgmAudio.src = currentBgmSrc;
+      }
+      bgmAudio.play().catch(() => {
+        // MP3が見つからない場合や再生失敗時は内蔵シンセに自動フォールバック
+        startBGMLoop();
+      });
+    }
+
+    function nextTrackForNewHand() {
+      currentBgmSrc = '';
+      if (bgmPlaying) {
+        playBGMForCurrentState(true);
+      }
+    }
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        audioCtx = new AudioCtx();
+        bgmMasterGain = audioCtx.createGain();
+        bgmMasterGain.gain.value = bgmVolume;
+        bgmMasterGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = 'sine', gainVal = 0.15, startOffset = 0, useMaster = true) {
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime + startOffset;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(useMaster && bgmMasterGain ? bgmMasterGain : ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function playSE(kind) {
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      if (kind === 'riichi') {
+        // リーチ：緊張感のある高音2音
+        playTone(880, 0.12, 'triangle', 0.22, 0, false);
+        playTone(1174.66, 0.28, 'triangle', 0.25, 0.09, false);
+      } else if (kind === 'agari') {
+        // 和了：明るい和音チャイム
+        playTone(523.25, 0.18, 'sine', 0.22, 0, false);
+        playTone(659.25, 0.18, 'sine', 0.22, 0.08, false);
+        playTone(783.99, 0.22, 'sine', 0.22, 0.16, false);
+        playTone(1046.5, 0.45, 'triangle', 0.24, 0.24, false);
+      } else if (kind === 'ryuukyoku') {
+        // 流局：落ち着いた下降トーン
+        playTone(392.0, 0.2, 'sine', 0.18, 0, false);
+        playTone(329.63, 0.25, 'sine', 0.18, 0.14, false);
+        playTone(261.63, 0.4, 'sine', 0.16, 0.28, false);
+      }
+    }
+
+    function stopBGMLoop() {
+      if (bgmTimer) {
+        clearInterval(bgmTimer);
+        bgmTimer = null;
+      }
+    }
+
+    function startBGMLoop() {
+      stopBGMLoop();
+      const patterns = {
+        normal: {
+          interval: 460,
+          notes: [261.63, 329.63, 392.0, 329.63, 293.66, 349.23, 440.0, 349.23],
+          bass:  [130.81, 0,      130.81, 0,      146.83, 0,      146.83, 0],
+          type: 'sine'
+        },
+        riichi: {
+          interval: 280,
+          notes: [329.63, 392.0, 493.88, 392.0, 349.23, 440.0, 523.25, 440.0],
+          bass:  [164.81, 164.81, 0, 164.81, 174.61, 174.61, 0, 174.61],
+          type: 'triangle'
+        },
+        alllast: {
+          interval: 220,
+          notes: [293.66, 349.23, 440.0, 587.33, 523.25, 440.0, 349.23, 329.63],
+          bass:  [146.83, 0, 146.83, 146.83, 130.81, 0, 130.81, 110.0],
+          type: 'sawtooth'
+        }
+      };
+      const pat = patterns[bgmMode] || patterns.normal;
+      bgmTimer = setInterval(() => {
+        if (!bgmPlaying) return;
+        const idx = bgmStep % pat.notes.length;
+        const n = pat.notes[idx];
+        const b = pat.bass[idx];
+        if (n) playTone(n, pat.interval * 0.0009, pat.type, pat.type === 'sawtooth' ? 0.06 : 0.12);
+        if (b) playTone(b, pat.interval * 0.0011, 'sine', 0.14);
+        bgmStep += 1;
+      }, pat.interval);
+    }
 
     function saveToStorage() {
       try {
@@ -767,6 +931,7 @@
         p.riichi = true;
         p.score -= 1000;
         state.kyotaku += 1;
+        playSE('riichi');
         showToast(`${p.name}がリーチ宣言`, 'warning');
       } else {
         p.riichi = false;
@@ -850,6 +1015,7 @@
           state.roundWind = (state.roundWind + 1) % 4;
         }
       }
+      nextTrackForNewHand();
     }
 
     function confirmAgari(shouldFinish = false) {
@@ -860,6 +1026,7 @@
       const log = `${WIND_LABELS[state.roundWind]}${state.roundNumber}局 ${wName} ${calc.rankName}${agariMode === 'ron' ? 'ロン' : 'ツモ'} (${formatSigned(deltas[agariWinner])})`;
       state.logs.unshift(log);
       state.kyotaku = 0;
+      playSE('agari');
       if (shouldFinish) {
         closeModal('agari-modal');
         renderAll();
@@ -912,6 +1079,7 @@
       state.players.forEach(p => p.riichi = false);
       const log = `${WIND_LABELS[state.roundWind]}${state.roundNumber}局 流局（${n}人テンパイ）`;
       state.logs.unshift(log);
+      playSE('ryuukyoku');
       if (shouldFinish) {
         closeModal('ryuukyoku-modal');
         renderAll();
@@ -924,6 +1092,7 @@
         state.roundNumber += 1;
         if (state.roundNumber > 4) { state.roundNumber = 1; state.roundWind = (state.roundWind + 1) % 4; }
       }
+      nextTrackForNewHand();
       closeModal('ryuukyoku-modal');
       showToast(log);
       renderAll();
@@ -1095,9 +1264,25 @@
       document.getElementById('bgm-icon-play').classList.toggle('hidden', bgmPlaying);
       document.getElementById('bgm-icon-pause').classList.toggle('hidden', !bgmPlaying);
       document.getElementById('bgm-status-text').textContent = bgmPlaying ? 'BGM停止' : 'BGM再生';
+      if (bgmPlaying) {
+        playBGMForCurrentState(false);
+      } else {
+        stopAudioFile();
+        stopBGMLoop();
+      }
     }
-    function changeBGMMode() {}
-    function setBGMVolume() {}
+    function changeBGMMode(mode) {
+      bgmMode = mode || 'normal';
+      currentBgmSrc = '';
+      if (bgmPlaying) playBGMForCurrentState(true);
+    }
+    function setBGMVolume(val) {
+      bgmVolume = Math.max(0, Math.min(1, parseFloat(val) || 0));
+      bgmAudio.volume = bgmVolume;
+      if (bgmMasterGain && audioCtx) {
+        bgmMasterGain.gain.setValueAtTime(bgmVolume, audioCtx.currentTime);
+      }
+    }
     function toggleFullscreen() {
       if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
       else document.exitFullscreen?.();
