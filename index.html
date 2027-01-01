@@ -484,15 +484,10 @@
           { playerId: 1, rawScore: 28100, rank: 2, pt: 8.1 },
           { playerId: 2, rawScore: 19400, rank: 3, pt: -20.6 },
           { playerId: 3, rawScore: 10200, rank: 4, pt: -39.8 },
-        ]
-      }
+        ],
+      },
     ];
 
-    let agariMode = 'ron';
-    let agariWinner = 0;
-    let agariLoser = 1;
-    let tenpaiSet = new Set();
-    let finishSeatOrder = [0, 1, 2, 3];
     let bgmPlaying = false;
     let bgmMode = 'normal';
     let bgmVolume = 0.35;
@@ -501,7 +496,13 @@
     let bgmTimer = null;
     let bgmStep = 0;
 
-    // bgm/ フォルダに配置するMP3ファイル名リスト（必要に応じて追加・変更してください）
+    let agariMode = 'ron';
+    let agariWinner = 0;
+    let agariLoser = 1;
+    let tenpaiSet = new Set();
+    let finishSeatOrder = [0, 1, 2, 3];
+
+    // bgm/ フォルダに配置するMP3ファイル名リスト（API取得失敗時のフォールバック用）
     const BGM_FILES = {
       normal: [
         'bgm/normal_1.mp3',
@@ -518,6 +519,32 @@
         'bgm/riichi_3.mp3',
       ],
     };
+
+    // GitHub API から bgm/ フォルダ内の MP3 を自動検出（HTML編集不要で曲追加が可能）
+    async function loadBgmListFromGitHub() {
+      try {
+        const res = await fetch('https://api.github.com/repos/yutto-0/majan_app/contents/bgm');
+        if (!res.ok) return;
+        const files = await res.json();
+        if (!Array.isArray(files)) return;
+        const normals = [];
+        const riichis = [];
+        files.forEach(f => {
+          if (f.type !== 'file' || !f.name || !f.name.toLowerCase().endsWith('.mp3')) return;
+          const lower = f.name.toLowerCase();
+          if (lower.startsWith('normal_')) normals.push(`bgm/${f.name}`);
+          else if (lower.startsWith('riichi_')) riichis.push(`bgm/${f.name}`);
+        });
+        if (normals.length) BGM_FILES.normal = normals;
+        if (riichis.length) {
+          BGM_FILES.riichi = riichis;
+          BGM_FILES.alllast = riichis;
+        }
+      } catch (e) {
+        // 通信エラーやAPI制限時は初期リストをそのまま使用
+      }
+    }
+
     let bgmAudio = new Audio();
     bgmAudio.loop = true;
     bgmAudio.preload = 'auto';
@@ -559,6 +586,9 @@
     }
 
     function nextTrackForNewHand() {
+      bgmMode = 'normal';
+      const sel = document.getElementById('bgm-mode-select');
+      if (sel) sel.value = 'normal';
       currentBgmSrc = '';
       if (bgmPlaying) {
         playBGMForCurrentState(true);
@@ -933,10 +963,25 @@
         state.kyotaku += 1;
         playSE('riichi');
         showToast(`${p.name}がリーチ宣言`, 'warning');
+        if (bgmMode !== 'riichi') {
+          bgmMode = 'riichi';
+          const sel = document.getElementById('bgm-mode-select');
+          if (sel) sel.value = 'riichi';
+          currentBgmSrc = '';
+          if (bgmPlaying) playBGMForCurrentState(true);
+        }
       } else {
         p.riichi = false;
         p.score += 1000;
         state.kyotaku = Math.max(0, state.kyotaku - 1);
+        const anyRiichi = state.players.some(pl => pl.riichi);
+        if (!anyRiichi && bgmMode === 'riichi') {
+          bgmMode = 'normal';
+          const sel = document.getElementById('bgm-mode-select');
+          if (sel) sel.value = 'normal';
+          currentBgmSrc = '';
+          if (bgmPlaying) playBGMForCurrentState(true);
+        }
       }
       renderAll();
     }
@@ -1059,13 +1104,18 @@
       if (grp) {
         grp.innerHTML = state.players.map((p, i) => {
           const active = tenpaiSet.has(i);
-          return `<button onclick="toggleTenpai(${i})" class="py-2.5 rounded-xl text-xs font-bold border ${active ? 'bg-sky-600 text-white border-sky-400' : 'bg-slate-900 text-slate-300 border-slate-700'}">${p.name} ${active ? '（テンパイ）' : ''}</button>`;
+          return `<button onclick="toggleTenpai(${i})" class="py-2.5 px-3 rounded-xl text-xs font-bold border ${active ? 'bg-sky-600 text-white border-sky-400' : 'bg-slate-900 text-slate-300 border-slate-700'}">${p.name} ${active ? '✓' : ''}</button>`;
         }).join('');
       }
       if (preview) {
         const n = tenpaiSet.size;
-        if (n === 0 || n === 4) preview.textContent = n === 0 ? '全員ノーテン（点数移動なし）' : '全員テンパイ（点数移動なし）';
-        else preview.textContent = `テンパイ +${(3000/n).toLocaleString()} / ノーテン -${(3000/(4-n)).toLocaleString()}`;
+        if (n === 0 || n === 4) {
+          preview.textContent = n === 4 ? '全員テンパイ（点数移動なし）' : '全員ノーテン（点数移動なし）';
+        } else {
+          const gain = Math.round(3000 / n);
+          const loss = Math.round(3000 / (4 - n));
+          preview.textContent = `テンパイ ${n}人: +${gain.toLocaleString()} / ノーテン ${4 - n}人: -${loss.toLocaleString()}`;
+        }
       }
     }
 
@@ -1291,6 +1341,7 @@
     loadFromStorage();
     syncRuleInputs();
     renderAll();
+    loadBgmListFromGitHub();
     openSetupModal();
   </script>
 </body>
